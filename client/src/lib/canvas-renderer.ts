@@ -3,7 +3,7 @@ import type { SkuConfig, PersonalizationSelection } from "@shared/schema";
 interface LayerElement {
   type: 'base' | 'color' | 'flavor' | 'text' | 'topping' | 'decoration';
   layerOrder: number;
-  render: (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => void;
+  render: (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => void | Promise<void>;
 }
 
 export async function renderCakeWithLayers(
@@ -54,6 +54,15 @@ export async function renderCakeWithLayers(
     });
   }
 
+  // Image layer
+  if (selectedOptions.image && selectedOptions.image.url) {
+    layers.push({
+      type: 'decoration',
+      layerOrder: selectedOptions.image.overlaySettings?.layerOrder || 4,
+      render: async (ctx, canvas) => await renderImage(ctx, canvas, selectedOptions.image!)
+    });
+  }
+
   // Text layer
   if (selectedOptions.text && selectedOptions.text.value) {
     layers.push({
@@ -67,7 +76,7 @@ export async function renderCakeWithLayers(
   layers.sort((a, b) => a.layerOrder - b.layerOrder);
   
   for (const layer of layers) {
-    layer.render(ctx, canvas);
+    await layer.render(ctx, canvas);
   }
 }
 
@@ -381,7 +390,52 @@ export async function exportCanvasAsImage(canvas: HTMLCanvasElement): Promise<st
   return canvas.toDataURL('image/png');
 }
 
-export function downloadCanvasAsImage(canvas: HTMLCanvasElement, filename: string = 'cake-preview.png') {
+export async function renderImage(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, imageOption: any) {
+  return new Promise<void>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const settings = imageOption.overlaySettings;
+      
+      const x = centerX + (settings?.x - 0.5) * canvas.width * 0.6;
+      const y = centerY + (settings?.y - 0.5) * canvas.height * 0.6;
+      const scale = settings?.scale || 0.5;
+      
+      const width = 80 * scale;
+      const height = 80 * scale;
+      
+      // Add border/shadow for better visibility
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+      
+      // Draw image with rounded corners
+      ctx.save();
+      ctx.beginPath();
+      const radius = 8;
+      ctx.roundRect(x - width/2, y - height/2, width, height, radius);
+      ctx.clip();
+      
+      ctx.drawImage(img, x - width/2, y - height/2, width, height);
+      
+      ctx.restore();
+      
+      // Reset shadow
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      
+      resolve();
+    };
+    img.onerror = () => resolve(); // Continue even if image fails to load
+    img.src = imageOption.url;
+  });
+}
+
+function downloadCanvasAsImage(canvas: HTMLCanvasElement, filename: string = 'cake-preview.png') {
   const link = document.createElement('a');
   link.download = filename;
   link.href = canvas.toDataURL('image/png');

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { X, Upload, Trash2 } from "lucide-react";
 import type { SkuConfig, PersonalizationSelection } from "@shared/schema";
 
 interface CustomizationPanelProps {
@@ -63,6 +64,30 @@ export default function CustomizationPanel({
       price: flavorData.price,
       overlaySettings: options.flavor.overlaySettings || { x: 0, y: 0, scale: 1, layerOrder: 1 }
     });
+  };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imageUrl = e.target?.result as string;
+        onOptionChange('image', {
+          url: imageUrl,
+          price: options?.image?.price || 0,
+          overlaySettings: options?.image?.overlaySettings || { x: 0.5, y: 0.6, scale: 1, layerOrder: 4 }
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageRemove = () => {
+    onOptionChange('image', null);
+  };
+
+  const handleTextRemove = () => {
+    onOptionChange('text', null);
   };
 
   const handleToppingToggle = (toppingName: string, checked: boolean) => {
@@ -157,11 +182,111 @@ export default function CustomizationPanel({
         </Card>
       )}
 
+      {/* Image Customization */}
+      {options?.image?.enabled && (
+        <Card className="shadow-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Custom Image</CardTitle>
+              {selectedOptions.image && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleImageRemove}
+                  className="text-destructive hover:text-destructive"
+                  data-testid="remove-image-button"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!selectedOptions.image ? (
+              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+                <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-medium mb-2">Upload Custom Image</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Add a personal photo or design to your cake
+                </p>
+                <Label htmlFor="image-upload" className="cursor-pointer">
+                  <Button type="button" data-testid="upload-image-button">
+                    <Upload className="w-4 h-4 mr-2" />
+                    Choose Image
+                  </Button>
+                </Label>
+                <Input
+                  id="image-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="sr-only"
+                  data-testid="image-upload-input"
+                />
+                <p className="text-xs text-muted-foreground mt-2">
+                  Supported: JPG, PNG, GIF (max 5MB)
+                </p>
+                <p className="text-sm font-medium text-primary mt-2">
+                  +${options.image.price.toFixed(2)}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="relative">
+                  <img
+                    src={selectedOptions.image.url}
+                    alt="Custom cake image"
+                    className="w-full h-48 object-cover rounded-lg border"
+                    data-testid="uploaded-image-preview"
+                  />
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleImageRemove}
+                    className="absolute top-2 right-2"
+                    data-testid="remove-image-overlay"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </div>
+                <div className="text-center">
+                  <Label htmlFor="image-replace" className="cursor-pointer">
+                    <Button variant="outline" type="button" data-testid="replace-image-button">
+                      Replace Image
+                    </Button>
+                  </Label>
+                  <Input
+                    id="image-replace"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="sr-only"
+                  />
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Text Customization */}
       {options?.text?.enabled && (
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Custom Message</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle>Custom Message</CardTitle>
+              {selectedOptions.text && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleTextRemove}
+                  className="text-destructive hover:text-destructive"
+                  data-testid="remove-text-button"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>

@@ -104,6 +104,264 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
     }
   };
 
+  const ServingSizeManager = ({ servings, onUpdate }: { servings: any[], onUpdate: (servings: any[]) => void }) => {
+    const addServing = () => {
+      const newServing = {
+        name: '',
+        displayName: '',
+        priceModifier: 0,
+        description: ''
+      };
+      onUpdate([...servings, newServing]);
+    };
+  
+    const updateServing = (index: number, field: string, value: any) => {
+      const updated = [...servings];
+      updated[index] = { ...updated[index], [field]: value };
+      onUpdate(updated);
+    };
+  
+    const removeServing = (index: number) => {
+      onUpdate(servings.filter((_, i) => i !== index));
+    };
+  
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Label>Serving Sizes</Label>
+          <Button type="button" variant="outline" size="sm" onClick={addServing}>
+            <Plus className="w-4 h-4 mr-2" />Add Size
+          </Button>
+        </div>
+        {servings.map((serving, index) => (
+          <Card key={index} className="p-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium">Size {index + 1}</h4>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeServing(index)}
+                  className="text-destructive"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Name</Label>
+                  <Input
+                    value={serving.name || ''}
+                    onChange={(e) => updateServing(index, 'name', e.target.value)}
+                    placeholder="small"
+                  />
+                </div>
+                <div>
+                  <Label>Display Name</Label>
+                  <Input
+                    value={serving.displayName || ''}
+                    onChange={(e) => updateServing(index, 'displayName', e.target.value)}
+                    placeholder="Small (6 serves)"
+                  />
+                </div>
+                <div>
+                  <Label>Price Modifier ($)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={serving.priceModifier || 0}
+                    onChange={(e) => updateServing(index, 'priceModifier', parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <Label>Description</Label>
+                  <Input
+                    value={serving.description || ''}
+                    onChange={(e) => updateServing(index, 'description', e.target.value)}
+                    placeholder="Serves 6-8 people"
+                  />
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    );
+  };
+
+  const FlavorManager = ({ flavors, onUpdate }: { flavors: any[], onUpdate: (flavors: any[]) => void }) => {
+    const addFlavor = () => {
+      const newFlavor = {
+        name: '',
+        displayName: '',
+        priceModifier: 0,
+        color: '#8B4513'
+      };
+      onUpdate([...flavors, newFlavor]);
+    };
+  
+    const updateFlavor = (index: number, field: string, value: any) => {
+      const updated = [...flavors];
+      updated[index] = { ...updated[index], [field]: value };
+      onUpdate(updated);
+    };
+  
+    const removeFlavor = (index: number) => {
+      onUpdate(flavors.filter((_, i) => i !== index));
+    };
+  
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Label>Flavors</Label>
+          <Button type="button" variant="outline" size="sm" onClick={addFlavor}>
+            <Plus className="w-4 h-4 mr-2" />Add Flavor
+          </Button>
+        </div>
+        {flavors.map((flavor, index) => (
+          <Card key={index} className="p-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium">Flavor {index + 1}</h4>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeFlavor(index)}
+                  className="text-destructive"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Name</Label>
+                  <Input
+                    value={flavor.name || ''}
+                    onChange={(e) => updateFlavor(index, 'name', e.target.value)}
+                    placeholder="chocolate"
+                  />
+                </div>
+                <div>
+                  <Label>Display Name</Label>
+                  <Input
+                    value={flavor.displayName || ''}
+                    onChange={(e) => updateFlavor(index, 'displayName', e.target.value)}
+                    placeholder="Rich Chocolate"
+                  />
+                </div>
+                <div>
+                  <Label>Price Modifier ($)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={flavor.priceModifier || 0}
+                    onChange={(e) => updateFlavor(index, 'priceModifier', parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <Label>Color</Label>
+                  <Input
+                    type="color"
+                    value={flavor.color || '#8B4513'}
+                    onChange={(e) => updateFlavor(index, 'color', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    );
+  };
+
+  const ToppingsManager = ({ toppings, onUpdate }: { toppings: any[], onUpdate: (toppings: any[]) => void }) => {
+    const addTopping = () => {
+      const newTopping = {
+        name: '',
+        displayName: '',
+        price: 0,
+        color: '#FF6B6B'
+      };
+      onUpdate([...toppings, newTopping]);
+    };
+  
+    const updateTopping = (index: number, field: string, value: any) => {
+      const updated = [...toppings];
+      updated[index] = { ...updated[index], [field]: value };
+      onUpdate(updated);
+    };
+  
+    const removeTopping = (index: number) => {
+      onUpdate(toppings.filter((_, i) => i !== index));
+    };
+  
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <Label>Available Toppings</Label>
+          <Button type="button" variant="outline" size="sm" onClick={addTopping}>
+            <Plus className="w-4 h-4 mr-2" />Add Topping
+          </Button>
+        </div>
+        {toppings.map((topping, index) => (
+          <Card key={index} className="p-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-medium">Topping {index + 1}</h4>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => removeTopping(index)}
+                  className="text-destructive"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Name</Label>
+                  <Input
+                    value={topping.name || ''}
+                    onChange={(e) => updateTopping(index, 'name', e.target.value)}
+                    placeholder="sprinkles"
+                  />
+                </div>
+                <div>
+                  <Label>Display Name</Label>
+                  <Input
+                    value={topping.displayName || ''}
+                    onChange={(e) => updateTopping(index, 'displayName', e.target.value)}
+                    placeholder="Rainbow Sprinkles"
+                  />
+                </div>
+                <div>
+                  <Label>Price ($)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={topping.price || 0}
+                    onChange={(e) => updateTopping(index, 'price', parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+                <div>
+                  <Label>Color</Label>
+                  <Input
+                    type="color"
+                    value={topping.color || '#FF6B6B'}
+                    onChange={(e) => updateTopping(index, 'color', e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    );
+  };
+
   const updateOption = (optionType: keyof PersonalizationOptions, field: string, value: any) => {
     setOptions(prev => ({
       ...prev,
@@ -196,8 +454,9 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="text" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="text">Text</TabsTrigger>
+                <TabsTrigger value="image">Image</TabsTrigger>
                 <TabsTrigger value="servings">Servings</TabsTrigger>
                 <TabsTrigger value="flavor">Flavor</TabsTrigger>
                 <TabsTrigger value="toppings">Toppings</TabsTrigger>
@@ -236,6 +495,15 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
                       />
                     </div>
                     <div>
+                      <Label>Available Colors (comma-separated hex codes)</Label>
+                      <Input
+                        value={options.text.colors?.join(', ') || ''}
+                        onChange={(e) => updateOption('text', 'colors', e.target.value.split(',').map(c => c.trim()).filter(c => c))}
+                        placeholder="#E91E63, #2196F3, #4CAF50"
+                        data-testid="text-colors-input"
+                      />
+                    </div>
+                    <div>
                       <Label>Layer Order</Label>
                       <Input
                         type="number"
@@ -245,6 +513,45 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
                           layerOrder: parseInt(e.target.value) || 3
                         })}
                         data-testid="text-layer-order-input"
+                      />
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+              
+              {/* Image Options */}
+              <TabsContent value="image" className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    checked={options.image?.enabled || false}
+                    onCheckedChange={() => toggleOptionEnabled('image')}
+                    data-testid="image-enabled-switch"
+                  />
+                  <Label>Enable Image Upload</Label>
+                </div>
+                
+                {options.image?.enabled && (
+                  <div className="space-y-4 pl-6">
+                    <div>
+                      <Label>Price ($)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={options.image.price || 0}
+                        onChange={(e) => updateOption('image', 'price', parseFloat(e.target.value) || 0)}
+                        data-testid="image-price-input"
+                      />
+                    </div>
+                    <div>
+                      <Label>Layer Order</Label>
+                      <Input
+                        type="number"
+                        value={options.image.overlaySettings?.layerOrder || 4}
+                        onChange={(e) => updateOption('image', 'overlaySettings', {
+                          ...options.image.overlaySettings,
+                          layerOrder: parseInt(e.target.value) || 4
+                        })}
+                        data-testid="image-layer-order-input"
                       />
                     </div>
                   </div>
@@ -264,6 +571,10 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
                 
                 {options.servings?.enabled && (
                   <div className="space-y-4 pl-6">
+                    <ServingSizeManager
+                      servings={options.servings.values as any[] || []}
+                      onUpdate={(servings) => updateOption('servings', 'values', servings)}
+                    />
                     <div>
                       <Label>Layer Order</Label>
                       <Input
@@ -293,6 +604,10 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
                 
                 {options.flavor?.enabled && (
                   <div className="space-y-4 pl-6">
+                    <FlavorManager
+                      flavors={options.flavor.values as any[] || []}
+                      onUpdate={(flavors) => updateOption('flavor', 'values', flavors)}
+                    />
                     <div>
                       <Label>Layer Order</Label>
                       <Input
@@ -322,6 +637,10 @@ export default function AdminSkuForm({ editingConfig, onClose }: AdminSkuFormPro
                 
                 {options.toppings?.enabled && (
                   <div className="space-y-4 pl-6">
+                    <ToppingsManager
+                      toppings={options.toppings.values as any[] || []}
+                      onUpdate={(toppings) => updateOption('toppings', 'values', toppings)}
+                    />
                     <div>
                       <Label>Layer Order</Label>
                       <Input

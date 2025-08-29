@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import CakePreview from "@/components/cake-preview";
 import CustomizationPanel from "@/components/customization-panel";
-import LayerManager from "@/components/layer-manager";
 import { Cake, ShoppingCart } from "lucide-react";
 import type { SkuConfig, PersonalizationSelection } from "@shared/schema";
 
 interface NavigationProps {
   currentPath: string;
 }
+
 
 function Navigation({ currentPath }: NavigationProps) {
   return (
@@ -28,13 +28,22 @@ function Navigation({ currentPath }: NavigationProps) {
           </div>
           
           <nav className="hidden md:flex space-x-8">
+            <Link href="/products">
+              <Button
+                variant={currentPath === "/" || currentPath === "/products" ? "default" : "ghost"}
+                className="px-4 py-2 text-sm font-medium"
+                data-testid="tab-products"
+              >
+                Browse Cakes
+              </Button>
+            </Link>
             <Link href="/customer">
               <Button
-                variant={currentPath === "/" || currentPath === "/customer" ? "default" : "ghost"}
+                variant={currentPath.startsWith("/customer") ? "default" : "ghost"}
                 className="px-4 py-2 text-sm font-medium"
                 data-testid="tab-customer"
               >
-                Customer Portal
+                Customize
               </Button>
             </Link>
             <Link href="/admin">
@@ -64,12 +73,23 @@ function Navigation({ currentPath }: NavigationProps) {
 
 export default function CustomerPortal() {
   const [location] = useLocation();
+  const params = useParams<{ skuId?: string }>();
   const [selectedOptions, setSelectedOptions] = useState<PersonalizationSelection>({});
   const [totalPrice, setTotalPrice] = useState<number>(0);
 
+  const skuId = params.skuId || "CAKE-BIRTH-001";
   const { data: skuConfig, isLoading } = useQuery<SkuConfig>({
-    queryKey: ["/api/sku-configs", "CAKE-BIRTH-001"],
+    queryKey: ["/api/sku-configs", skuId],
   });
+
+  const getCakeTitle = (skuId: string): string => {
+    switch (skuId) {
+      case "CAKE-BIRTH-001": return "Birthday Celebration Cake";
+      case "CAKE-WEDD-001": return "Elegant Wedding Cake";
+      case "CAKE-CHIL-001": return "Kids Fun Cake";
+      default: return "Custom Cake";
+    }
+  };
 
   // Calculate total price whenever options change
   useEffect(() => {
@@ -154,9 +174,13 @@ export default function CustomerPortal() {
         {/* Product Header */}
         <div className="mb-8">
           <nav className="text-sm text-muted-foreground mb-4" data-testid="breadcrumb">
-            <span>Home</span> / <span>Cakes</span> / <span className="text-foreground">Custom Birthday Cake</span>
+            <Link href="/"><span className="hover:text-foreground cursor-pointer">Home</span></Link> / 
+            <Link href="/products"><span className="hover:text-foreground cursor-pointer">Cakes</span></Link> / 
+            <span className="text-foreground">{getCakeTitle(skuConfig?.skuId || "")}</span>
           </nav>
-          <h1 className="text-3xl font-bold text-foreground mb-2" data-testid="product-title">Custom Birthday Cake</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-2" data-testid="product-title">
+            {getCakeTitle(skuConfig?.skuId || "")}
+          </h1>
           <div className="flex items-center space-x-4">
             <div className="flex items-center">
               <div className="flex text-yellow-500 text-lg">★★★★★</div>
@@ -182,12 +206,6 @@ export default function CustomerPortal() {
                 </div>
               </CardContent>
             </Card>
-
-            <LayerManager 
-              selectedOptions={selectedOptions}
-              onLayerOrderChange={handleOptionChange}
-              data-testid="layer-manager"
-            />
           </div>
 
           {/* Customization Panel */}
